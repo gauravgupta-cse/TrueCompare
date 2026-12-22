@@ -475,3 +475,9 @@ test('Preserves listings from different retailers', () => {
 
   assert.equal(results.length, 2)
 })
+
+test('normalizes retailer whitespace and casing', () => {
+  const result = normalizeRetailer('  AMAZON.IN  ')
+  assert.equal(result.retailer, 'AMAZON')
+  assert.equal(result.isRecognized, true)
+})
