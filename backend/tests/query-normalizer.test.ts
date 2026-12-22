@@ -157,3 +157,12 @@ test('rejects zero maximum price', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects product URLs containing credentials', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'https://user:password@example.com/product',
+    searchMode: 'PRODUCT_URL',
+  })
+
+  assert.equal(result.success, false)
+})
