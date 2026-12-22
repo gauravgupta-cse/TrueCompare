@@ -104,3 +104,11 @@ test('rejects queries longer than 500 characters', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects one-character search queries', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'A',
+  })
+
+  assert.equal(result.success, false)
+})
