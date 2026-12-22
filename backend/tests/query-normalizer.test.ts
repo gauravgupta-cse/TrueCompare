@@ -112,3 +112,12 @@ test('rejects one-character search queries', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects discovery limit below minimum', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'Laptop',
+    limit: 0,
+  })
+
+  assert.equal(result.success, false)
+})
