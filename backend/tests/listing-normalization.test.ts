@@ -603,3 +603,38 @@ test('rejects retailer URLs containing credentials', () => {
     'OTHER'
   )
 })
+test('Infers storage when RAM is explicitly labelled in a capacity pair', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 8GB RAM + 256GB'
+  )
+
+  assert.equal(result.ram, '8GB')
+  assert.equal(result.storage, '256GB')
+})
+
+test('Infers RAM when storage is explicitly labelled in a capacity pair', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 8GB + 256GB Storage'
+  )
+
+  assert.equal(result.ram, '8GB')
+  assert.equal(result.storage, '256GB')
+})
+
+test('Keeps both capacities unknown when a pair has no labels', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 8GB + 256GB'
+  )
+
+  assert.equal(result.ram, null)
+  assert.equal(result.storage, null)
+})
+
+test('Rejects listings with a different RAM configuration', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25 12GB RAM 256GB Storage',
+    'Samsung Galaxy S25 8GB RAM 256GB Storage'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})

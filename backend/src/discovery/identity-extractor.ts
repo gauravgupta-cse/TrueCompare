@@ -1,4 +1,4 @@
-﻿export interface ExtractedIdentity {
+export interface ExtractedIdentity {
   originalTitle: string
   normalizedTitle: string
   brand: string | null
@@ -123,26 +123,44 @@ export function extractProductIdentity(
     : null
 
   const pairMatch = normalizedTitle.match(
-    /\b(\d+\s*GB)\s*(?:\+|\/)\s*(\d+(?:\.\d+)?\s*(?:GB|TB))\b/i
+    /\b(\d+\s*GB)\s*(?:RAM\s*)?(?:\+|\/)\s*(\d+(?:\.\d+)?\s*(?:GB|TB))\b/i
   )
 
   if (pairMatch) {
     const first = normalizeCapacity(pairMatch[1])
     const second = normalizeCapacity(pairMatch[2])
 
-    if (
-      Number.parseInt(first) <= 32 &&
+    const firstLooksLikeRam =
+      first.endsWith('GB') &&
+      Number.parseInt(first) <= 32
+
+    const secondLooksLikeStorage =
+      second.endsWith('TB') ||
       (
-        second.endsWith('TB') ||
+        second.endsWith('GB') &&
         Number.parseInt(second) >= 64
       )
-    ) {
-      warnings.push(
-        'Capacity pair detected; RAM and storage roles require confirmation.'
-      )
+
+    if (firstLooksLikeRam && secondLooksLikeStorage) {
+      const ramMatchesPair =
+        ram !== null &&
+        normalizeCapacity(ram) === first
+
+      const storageMatchesPair =
+        storage !== null &&
+        normalizeCapacity(storage) === second
+
+      if (ramMatchesPair && !storage) {
+        storage = second
+      } else if (storageMatchesPair && !ram) {
+        ram = first
+      } else if (!ramMatchesPair && !storageMatchesPair) {
+        warnings.push(
+          'Capacity pair detected; RAM and storage roles require confirmation.'
+        )
+      }
     }
   }
-
   // Infer storage when a phone model has exactly one
   // unambiguous, storage-sized capacity in its title.
   if (!storage && model && !pairMatch) {
