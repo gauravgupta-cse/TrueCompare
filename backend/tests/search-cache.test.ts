@@ -107,3 +107,15 @@ test('removes expired cache entries', () => {
     Date.now = originalNow
   }
 })
+test('evicts the least recently used entry at capacity', () => {
+  const cache = new SearchCache(60000, 2)
+  cache.set('first', createResponse())
+  cache.set('second', createResponse())
+
+  assert.ok(cache.get('first'))
+  cache.set('third', createResponse())
+
+  assert.equal(cache.get('second'), null)
+  assert.ok(cache.get('first'))
+  assert.ok(cache.get('third'))
+})
