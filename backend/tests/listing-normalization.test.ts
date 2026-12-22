@@ -96,6 +96,33 @@ test('recognizes the actual Indian rupee symbol', () => {
   assert.equal(result.price, 79999)
   assert.equal(result.currency, 'INR')
 })
+test('rejects incorrectly grouped INR prices', () => {
+  for (const price of ['₹79,99', '₹7,9,999', '₹79,999.999']) {
+    const result = normalizePrice({
+      title: 'Test Product',
+      price,
+    })
+
+    assert.equal(result.status, 'INVALID', price)
+    assert.equal(result.price, null, price)
+  }
+})
+
+test('accepts valid Indian price grouping', () => {
+  for (const [price, expected] of [
+    ['₹79,999', 79999],
+    ['₹79999', 79999],
+    ['₹79,999.50', 79999.5],
+  ] as const) {
+    const result = normalizePrice({
+      title: 'Test Product',
+      price,
+    })
+
+    assert.equal(result.status, 'AVAILABLE')
+    assert.equal(result.price, expected)
+  }
+})
 test('Rejects foreign currency', () => {
   const result = normalizePrice({
     title: 'Test Product',

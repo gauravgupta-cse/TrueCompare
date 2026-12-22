@@ -23,7 +23,7 @@ export interface NormalizedPrice {
 
 function parseINR(value: string): number | null {
   const match = value.trim().match(
-    /^(?:₹|INR\s*|Rs\.?\s*)(\d+(?:,\d+)*(?:\.\d{1,2})?)$/i
+    /^(?:₹|INR\s*|Rs\.?\s*)((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?)$/i
   )
 
   if (!match) return null
