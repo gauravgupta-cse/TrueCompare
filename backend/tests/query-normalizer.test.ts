@@ -97,3 +97,10 @@ test('rejects empty search queries', () => {
 
   assert.equal(result.success, false)
 })
+test('rejects queries longer than 500 characters', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'A'.repeat(501),
+  })
+
+  assert.equal(result.success, false)
+})
