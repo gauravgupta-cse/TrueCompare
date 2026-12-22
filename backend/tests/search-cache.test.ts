@@ -48,3 +48,14 @@ test('rejects invalid cache capacity', () => {
   assert.throws(() => new SearchCache(1000, 0), /Invalid cache capacity/)
   assert.throws(() => new SearchCache(1000, 1.5), /Invalid cache capacity/)
 })
+test('starts with empty cache statistics', () => {
+  const cache = new SearchCache()
+  assert.deepEqual(cache.getStats(), {
+    entries: 0,
+    maxEntries: 100,
+    ttlMs: 600000,
+    hits: 0,
+    misses: 0,
+    hitRate: 0,
+  })
+})
