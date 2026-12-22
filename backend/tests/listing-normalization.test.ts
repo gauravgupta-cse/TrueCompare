@@ -239,6 +239,21 @@ test('Extracts explicitly labelled capacities', () => {
   assert.equal(result.storage, '256GB')
 })
 
+test('Infers a single unlabelled phone storage capacity', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 256GB'
+  )
+
+  assert.equal(result.storage, '256GB')
+})
+
+test('Does not infer storage from multiple unlabelled capacities', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 8GB 256GB'
+  )
+
+  assert.equal(result.storage, null)
+})
 test('Does not invent missing specifications', () => {
   const result = extractProductIdentity(
     'Samsung Galaxy S25'

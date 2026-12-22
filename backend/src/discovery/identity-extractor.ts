@@ -1,4 +1,4 @@
-export interface ExtractedIdentity {
+﻿export interface ExtractedIdentity {
   originalTitle: string
   normalizedTitle: string
   brand: string | null
@@ -143,6 +143,27 @@ export function extractProductIdentity(
     }
   }
 
+  // Infer storage when a phone model has exactly one
+  // unambiguous, storage-sized capacity in its title.
+  if (!storage && model && !pairMatch) {
+    const capacityMatches = [
+      ...normalizedTitle.matchAll(
+        /\b(\d+(?:\.\d+)?\s*(?:GB|TB))\b/gi
+      ),
+    ]
+
+    if (capacityMatches.length === 1) {
+      const capacity = normalizeCapacity(capacityMatches[0][1])
+      const numericCapacity = Number.parseFloat(capacity)
+
+      if (
+        capacity.endsWith('TB') ||
+        (capacity.endsWith('GB') && numericCapacity >= 64)
+      ) {
+        storage = capacity
+      }
+    }
+  }
   const connectivityMatch =
     normalizedTitle.match(/\b(5G|4G|LTE)\b/gi)
 
