@@ -81,3 +81,13 @@ test('does not cache unsuccessful responses', () => {
   assert.equal(cache.set('failed', createResponse({ status: 'NO_RESULTS' })), false)
   assert.equal(cache.get('failed'), null)
 })
+test('does not cache empty successful responses', () => {
+  const cache = new SearchCache()
+  assert.equal(cache.set('empty', createResponse({
+    products: [],
+    totalResults: 0,
+    candidates: [],
+    totalCandidates: 0,
+  })), false)
+  assert.equal(cache.get('empty'), null)
+})
