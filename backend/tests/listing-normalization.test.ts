@@ -301,6 +301,32 @@ test('Rejects accessories', () => {
   assert.equal(result.status, 'MISMATCH')
 })
 
+test('Rejects charger listings as phone products', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25',
+    'Samsung Galaxy S25 25W Fast Charger'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})
+
+test('Rejects earbuds listings as phone products', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25',
+    'Samsung Galaxy S25 Wireless Earbuds'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})
+
+test('Rejects phone holder listings as phone products', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25',
+    'Samsung Galaxy S25 Mobile Holder'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})
 test('Missing storage remains unverified', () => {
   const result = matchProductListing(
     'Samsung Galaxy S25 256GB',
