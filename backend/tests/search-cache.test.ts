@@ -64,3 +64,15 @@ test('tracks cache misses for unknown keys', () => {
   assert.equal(cache.get('missing'), null)
   assert.equal(cache.getStats().misses, 1)
 })
+test('returns a cloned response on cache hits', () => {
+  const cache = new SearchCache()
+  assert.equal(cache.set('item', createResponse()), true)
+
+  const first = cache.get('item')
+  assert.ok(first)
+  first.warnings.push('local mutation')
+
+  const second = cache.get('item')
+  assert.ok(second)
+  assert.deepEqual(second.warnings, [])
+})
