@@ -366,6 +366,29 @@ test('excludes candidates when category cannot be confirmed', async () => {
   )
 })
 
+test('ranks recognized retailers higher when match scores tie', async () => {
+  const unknown = createCandidate({
+    id: 'unknown-retailer',
+    retailer: {
+      retailer: 'OTHER',
+      retailerName: 'Unknown',
+      isRecognized: false,
+    },
+  })
+
+  const recognized = createCandidate({
+    id: 'recognized-retailer',
+  })
+
+  registerProvider([unknown, recognized])
+
+  const result = await discoverProducts({
+    query: QUERY,
+    retailers: ['AMAZON', 'OTHER'],
+  })
+
+  assert.equal(result.candidates[0]?.id, 'recognized-retailer')
+})
 test('never promotes candidates into verified products', async () => {
 
   registerProvider([createCandidate()])
