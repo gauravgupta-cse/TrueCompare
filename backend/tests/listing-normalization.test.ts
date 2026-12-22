@@ -516,3 +516,9 @@ test('recognizes second-hand condition from provider field', () => {
 test('recognizes factory sealed products', () => {
   assert.equal(normalizeCondition({ title: 'Samsung Galaxy S25 Factory-Sealed' }).condition, 'NEW')
 })
+
+test('keeps demo unit condition unverified', () => {
+  const result = normalizeCondition({ title: 'Samsung Galaxy S25 Demo Unit' })
+  assert.equal(result.condition, 'UNKNOWN')
+  assert.ok(result.warnings.length > 0)
+})
