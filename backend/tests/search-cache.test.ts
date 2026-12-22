@@ -119,3 +119,15 @@ test('evicts the least recently used entry at capacity', () => {
   assert.ok(cache.get('first'))
   assert.ok(cache.get('third'))
 })
+test('normalizes query case and retailer ordering in cache keys', () => {
+  const first = createRequest({ retailers: ['AMAZON', 'FLIPKART'] })
+  const second = createRequest({
+    query: 'samsung galaxy s25',
+    retailers: ['FLIPKART', 'AMAZON'],
+  })
+
+  assert.equal(
+    createSearchCacheKey(first, 'Samsung Galaxy S25'),
+    createSearchCacheKey(second, 'samsung galaxy s25')
+  )
+})
