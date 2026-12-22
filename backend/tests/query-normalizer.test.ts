@@ -148,3 +148,12 @@ test('rejects negative minimum price', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects zero maximum price', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'Laptop',
+    maxPrice: 0,
+  })
+
+  assert.equal(result.success, false)
+})
