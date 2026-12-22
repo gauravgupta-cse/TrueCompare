@@ -505,3 +505,10 @@ test('recognizes reconditioned products', () => {
 test('recognizes remanufactured products', () => {
   assert.equal(normalizeCondition({ title: 'Remanufactured electronic device' }).condition, 'REFURBISHED')
 })
+
+test('recognizes second-hand condition from provider field', () => {
+  assert.equal(normalizeCondition({
+    title: 'Samsung Galaxy S25',
+    second_hand_condition: 'Second-hand',
+  }).condition, 'USED')
+})
