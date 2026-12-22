@@ -548,3 +548,58 @@ test('rejects used and open box condition conflicts', () => {
 
   assert.equal(result.condition, 'UNKNOWN')
 })
+test('recognizes Amazon from HTTPS product URL', () => {
+  assert.equal(
+    normalizeRetailer('https://www.amazon.in/dp/example').retailer,
+    'AMAZON'
+  )
+})
+
+test('recognizes Flipkart from product URL', () => {
+  assert.equal(
+    normalizeRetailer('https://www.flipkart.com/product').retailer,
+    'FLIPKART'
+  )
+})
+
+test('recognizes Myntra from product URL', () => {
+  assert.equal(
+    normalizeRetailer('https://www.myntra.com/product').retailer,
+    'MYNTRA'
+  )
+})
+
+test('recognizes Croma from product URL', () => {
+  assert.equal(
+    normalizeRetailer('https://www.croma.com/product').retailer,
+    'CROMA'
+  )
+})
+
+test('recognizes Reliance Digital from product URL', () => {
+  assert.equal(
+    normalizeRetailer('https://www.reliancedigital.in/product').retailer,
+    'RELIANCE_DIGITAL'
+  )
+})
+
+test('recognizes Vijay Sales from product URL', () => {
+  assert.equal(
+    normalizeRetailer('https://www.vijaysales.com/product').retailer,
+    'VIJAY_SALES'
+  )
+})
+
+test('rejects retailer names embedded in fake domains', () => {
+  assert.equal(
+    normalizeRetailer('https://fake-amazon.in/product').retailer,
+    'OTHER'
+  )
+})
+
+test('rejects retailer URLs containing credentials', () => {
+  assert.equal(
+    normalizeRetailer('https://amazon.in@evil.com/product').retailer,
+    'OTHER'
+  )
+})
