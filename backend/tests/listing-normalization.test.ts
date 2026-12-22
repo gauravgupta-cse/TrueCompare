@@ -485,3 +485,7 @@ test('normalizes retailer compatibility characters', () => {
   const result = normalizeRetailer('Ａｍａｚｏｎ．ｉｎ')
   assert.equal(result.retailer, 'AMAZON')
 })
+
+test('recognizes Reliance Digital domain', () => {
+  assert.equal(normalizeRetailer('reliancedigital.in').retailer, 'RELIANCE_DIGITAL')
+})
