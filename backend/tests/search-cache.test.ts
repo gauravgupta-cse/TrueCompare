@@ -76,3 +76,8 @@ test('returns a cloned response on cache hits', () => {
   assert.ok(second)
   assert.deepEqual(second.warnings, [])
 })
+test('does not cache unsuccessful responses', () => {
+  const cache = new SearchCache()
+  assert.equal(cache.set('failed', createResponse({ status: 'NO_RESULTS' })), false)
+  assert.equal(cache.get('failed'), null)
+})
