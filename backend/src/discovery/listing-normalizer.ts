@@ -1,4 +1,3 @@
-
 import { createHash } from 'node:crypto'
 
 import type {
@@ -34,6 +33,8 @@ const MAX_IMAGES = 20
 const MAX_DESCRIPTION_LENGTH = 5000
 const MAX_INFORMATION_ITEMS = 50
 const MAX_INFORMATION_LENGTH = 1000
+const MAX_TITLE_LENGTH = 5000
+const MAX_PROVIDER_ID_LENGTH = 500
 
 export interface NormalizedListing {
   id: string
@@ -73,7 +74,6 @@ export interface NormalizedListing {
 function validateHttpsUrl(
   value?: string | null
 ): string | null {
-
   if (!value) return null
 
   try {
@@ -88,7 +88,6 @@ function validateHttpsUrl(
     }
 
     return url.href
-
   } catch {
     return null
   }
@@ -98,7 +97,6 @@ function normalizeText(
   value: string | undefined,
   maxLength: number
 ): string | null {
-
   if (typeof value !== 'string') {
     return null
   }
@@ -118,7 +116,6 @@ function normalizeText(
 function extractImageUrls(
   item: SerpApiShoppingItem
 ): string[] {
-
   const rawImages = [
     item.thumbnail,
     ...(item.thumbnails ?? []),
@@ -127,12 +124,9 @@ function extractImageUrls(
   const uniqueImages = new Set<string>()
 
   for (const rawImage of rawImages) {
-
     const validUrl = validateHttpsUrl(rawImage)
 
-    if (!validUrl) {
-      continue
-    }
+    if (!validUrl) continue
 
     uniqueImages.add(validUrl)
 
@@ -147,19 +141,15 @@ function extractImageUrls(
 function extractAdditionalInformation(
   item: SerpApiShoppingItem
 ): string[] {
-
   const uniqueInformation = new Map<string, string>()
 
   for (const rawInformation of item.extensions ?? []) {
-
     const information = normalizeText(
       rawInformation,
       MAX_INFORMATION_LENGTH
     )
 
-    if (!information) {
-      continue
-    }
+    if (!information) continue
 
     const key = information.toLowerCase()
 
@@ -167,9 +157,7 @@ function extractAdditionalInformation(
       uniqueInformation.set(key, information)
     }
 
-    if (
-      uniqueInformation.size >= MAX_INFORMATION_ITEMS
-    ) {
+    if (uniqueInformation.size >= MAX_INFORMATION_ITEMS) {
       break
     }
   }
@@ -177,24 +165,121 @@ function extractAdditionalInformation(
   return [...uniqueInformation.values()]
 }
 
-function generateListingId(
-  item: SerpApiShoppingItem
+function getRetailerIdentity(
+  retailer: NormalizedRetailer
 ): string {
+  if (retailer.isRecognized) {
+    return retailer.retailer
+  }
 
-  const identity = JSON.stringify([
-    item.product_id ?? null,
-    item.title.trim(),
-    item.source?.trim() ?? null,
-    item.product_link ?? null,
-    item.price ?? null,
-    item.second_hand_condition ?? null,
-  ])
+  const source = retailer.retailerName
+    .normalize('NFKC')
+    .trim()
+    .toLowerCase()
+
+  try {
+    const url = new URL(
+      /^[a-z][a-z\d+.-]*:\/\//i.test(source)
+        ? source
+        : `https://${source}`
+    )
+
+    return url.hostname
+      .replace(/^www\./, '')
+      .replace(/\.$/, '')
+  } catch {
+    return source.replace(/\s+/g, ' ')
+  }
+}
+
+function getCanonicalProductUrl(
+  value?: string
+): string | null {
+  const validUrl = validateHttpsUrl(value)
+
+  if (!validUrl) return null
+
+  try {
+    const url = new URL(validUrl)
+
+    // Preserve query parameters because some retailers use them
+    // as product identifiers. Remove only the fragment.
+    url.hash = ''
+
+    return url.href
+  } catch {
+    return null
+  }
+}
+
+function generateListingId(
+  item: SerpApiShoppingItem,
+  retailer: NormalizedRetailer,
+  condition: NormalizedCondition
+): string {
+  const retailerKey = getRetailerIdentity(retailer)
+
+  const productId = normalizeText(
+    item.product_id,
+    MAX_PROVIDER_ID_LENGTH
+  )?.toLowerCase() ?? null
+
+  const productUrl = getCanonicalProductUrl(
+    item.product_link
+  )
+
+  const title = normalizeText(
+    item.title,
+    MAX_TITLE_LENGTH
+  )?.toLowerCase() ?? ''
+
+  // Price is deliberately excluded. A price update should not
+  // create a new identity for the same retailer listing.
+  const identity = productId
+    ? [
+        'product-id',
+        retailerKey,
+        productId,
+        condition.condition,
+      ]
+    : productUrl
+      ? [
+          'product-url',
+          retailerKey,
+          productUrl,
+          condition.condition,
+        ]
+      : [
+          'title',
+          retailerKey,
+          title,
+          condition.condition,
+        ]
 
   const hash = createHash('sha256')
-    .update(identity)
+    .update(JSON.stringify(identity))
     .digest('hex')
 
   return `serpapi-${hash.slice(0, 32)}`
+}
+
+function normalizeRetrievedAt(
+  value: string
+): string | null {
+  if (
+    typeof value !== 'string' ||
+    !value.trim()
+  ) {
+    return null
+  }
+
+  const parsedTimestamp = Date.parse(value)
+
+  if (!Number.isFinite(parsedTimestamp)) {
+    return null
+  }
+
+  return new Date(parsedTimestamp).toISOString()
 }
 
 export function normalizeListing(
@@ -202,22 +287,27 @@ export function normalizeListing(
   query: string,
   retrievedAt: string
 ): NormalizedListing {
-
-  const retailer = normalizeRetailer(
-    item.source
-  )
+  const retailer = normalizeRetailer(item.source)
 
   const pricing = normalizePrice(item)
 
   const condition = normalizeCondition(item)
 
-  const identity = extractProductIdentity(
-    item.title
+  const title = normalizeText(
+    item.title,
+    MAX_TITLE_LENGTH
+  ) ?? 'Unknown product'
+
+  const providerProductId = normalizeText(
+    item.product_id,
+    MAX_PROVIDER_ID_LENGTH
   )
+
+  const identity = extractProductIdentity(title)
 
   const match = matchProductListing(
     query,
-    item.title
+    title
   )
 
   const productUrl = validateHttpsUrl(
@@ -240,6 +330,33 @@ export function normalizeListing(
     typeof item.multiple_sources === 'boolean'
       ? item.multiple_sources
       : null
+
+  const ratingIsValid =
+    typeof item.rating === 'number' &&
+    Number.isFinite(item.rating) &&
+    item.rating >= 0 &&
+    item.rating <= 5
+
+  const reviewCountIsValid =
+    typeof item.reviews === 'number' &&
+    Number.isSafeInteger(item.reviews) &&
+    item.reviews >= 0
+
+  const rating = ratingIsValid
+    ? item.rating!
+    : null
+
+  const reviewCount = reviewCountIsValid
+    ? item.reviews!
+    : null
+
+  const deliveryInformation = normalizeText(
+    item.delivery,
+    MAX_INFORMATION_LENGTH
+  )
+
+  const normalizedRetrievedAt =
+    normalizeRetrievedAt(retrievedAt)
 
   const warnings: string[] = [
     ...pricing.warnings,
@@ -274,19 +391,43 @@ export function normalizeListing(
     )
   }
 
+  if (item.rating !== undefined && !ratingIsValid) {
+    warnings.push(
+      'Provider rating is outside the accepted range.'
+    )
+  }
+
+  if (
+    item.reviews !== undefined &&
+    !reviewCountIsValid
+  ) {
+    warnings.push(
+      'Provider review count is invalid.'
+    )
+  }
+
+  if (!normalizedRetrievedAt) {
+    warnings.push(
+      'Retrieval timestamp was invalid; current time was substituted.'
+    )
+  }
+
   warnings.push(
     'Product identity and retailer claims have not been independently verified.'
   )
 
   return {
-    id: generateListingId(item),
+    id: generateListingId(
+      item,
+      retailer,
+      condition
+    ),
 
     provider: 'SERPAPI',
 
-    providerProductId:
-      item.product_id ?? null,
+    providerProductId,
 
-    title: item.title.trim(),
+    title,
 
     retailer,
     pricing,
@@ -302,14 +443,14 @@ export function normalizeListing(
     additionalInformation,
     hasMultipleSources,
 
-    rating: item.rating ?? null,
+    rating,
 
-    reviewCount: item.reviews ?? null,
+    reviewCount,
 
-    deliveryInformation:
-      item.delivery ?? null,
+    deliveryInformation,
 
-    retrievedAt,
+    retrievedAt:
+      normalizedRetrievedAt ?? new Date().toISOString(),
 
     verificationStatus: 'UNVERIFIED',
 
@@ -326,27 +467,51 @@ export function normalizeListings(
   query: string,
   retrievedAt: string
 ): NormalizedListing[] {
-
   const uniqueListings = new Map<
     string,
     NormalizedListing
   >()
 
   for (const item of items) {
-
     const listing = normalizeListing(
       item,
       query,
       retrievedAt
     )
 
-    if (!uniqueListings.has(listing.id)) {
-      uniqueListings.set(
-        listing.id,
-        listing
-      )
+    const existing = uniqueListings.get(listing.id)
+
+    if (!existing) {
+      uniqueListings.set(listing.id, listing)
+      continue
+    }
+
+    // Prefer the duplicate with more useful provider information.
+    const currentQuality =
+      Number(currentHasPrice(existing)) +
+      Number(existing.rating !== null) +
+      Number(existing.reviewCount !== null) +
+      Number(existing.productUrl !== null) +
+      existing.imageUrls.length
+
+    const newQuality =
+      Number(currentHasPrice(listing)) +
+      Number(listing.rating !== null) +
+      Number(listing.reviewCount !== null) +
+      Number(listing.productUrl !== null) +
+      listing.imageUrls.length
+
+    if (newQuality > currentQuality) {
+      uniqueListings.set(listing.id, listing)
     }
   }
 
   return [...uniqueListings.values()]
+}
+
+function currentHasPrice(
+  listing: NormalizedListing
+): boolean {
+  return listing.pricing.status === 'AVAILABLE' &&
+    listing.pricing.price !== null
 }

@@ -638,3 +638,173 @@ test('Rejects listings with a different RAM configuration', () => {
 
   assert.equal(result.status, 'MISMATCH')
 })
+// BATCH 3 REGRESSION TESTS
+
+test('Ignores unrelated description condition mentions', () => {
+  const result = normalizeCondition({
+    title: 'Samsung Galaxy S25 256GB',
+    snippet: 'Compare refurbished and used phones.',
+    extensions: ['Brand new accessories available'],
+  })
+
+  assert.equal(result.condition, 'UNKNOWN')
+})
+
+test('Uses explicit title condition evidence', () => {
+  const result = normalizeCondition({
+    title: 'Samsung Galaxy S25 Refurbished',
+    snippet: 'Brand new phone collection',
+  })
+
+  assert.equal(result.condition, 'REFURBISHED')
+})
+
+test('Price changes do not create a new listing identity', () => {
+  const first = normalizeListing(
+    { ...sampleItem, price: '\u20B979,999' },
+    sampleItem.title,
+    timestamp
+  )
+
+  const second = normalizeListing(
+    { ...sampleItem, price: '\u20B989,999', extracted_price: 89999 },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(first.id, second.id)
+})
+
+test('Retailer identity remains part of listing identity', () => {
+  const amazon = normalizeListing(
+    sampleItem,
+    sampleItem.title,
+    timestamp
+  )
+
+  const flipkart = normalizeListing(
+    { ...sampleItem, source: 'Flipkart' },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.notEqual(amazon.id, flipkart.id)
+})
+
+test('Normalizes listing title whitespace and compatibility characters', () => {
+  const result = normalizeListing(
+    {
+      ...sampleItem,
+      title: '  \uFF33\uFF41\uFF4D\uFF53\uFF55\uFF4E\uFF47\u3000Galaxy S25   256GB Storage  ',
+    },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(
+    result.title,
+    'Samsung Galaxy S25 256GB Storage'
+  )
+})
+
+test('Normalizes provider product ID whitespace', () => {
+  const result = normalizeListing(
+    {
+      ...sampleItem,
+      product_id: '  PRODUCT-123  ',
+    },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(result.providerProductId, 'PRODUCT-123')
+})
+
+test('Rejects invalid runtime rating and review values safely', () => {
+  const result = normalizeListing(
+    {
+      ...sampleItem,
+      rating: 6 as 4,
+      reviews: -1 as 0,
+    },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(result.rating, null)
+  assert.equal(result.reviewCount, null)
+  assert.ok(result.warnings.some(
+    warning => warning.includes('rating')
+  ))
+  assert.ok(result.warnings.some(
+    warning => warning.includes('review count')
+  ))
+})
+
+test('Substitutes invalid retrieval timestamps with valid ISO timestamps', () => {
+  const result = normalizeListing(
+    sampleItem,
+    sampleItem.title,
+    'not-a-valid-timestamp'
+  )
+
+  assert.ok(Number.isFinite(Date.parse(result.retrievedAt)))
+  assert.ok(result.warnings.some(
+    warning => warning.includes('timestamp')
+  ))
+})
+
+test('Price updates are deduplicated while retaining the better listing data', () => {
+  const results = normalizeListings(
+    [
+      sampleItem,
+      {
+        ...sampleItem,
+        price: '\u20B979,999',
+        rating: 4.5,
+        reviews: 120,
+        thumbnail: 'https://example.com/product.jpg',
+      },
+    ],
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(results.length, 1)
+  assert.equal(results[0].rating, 4.5)
+  assert.equal(results[0].reviewCount, 120)
+})
+
+test('Invalid timestamps do not change listing identity', () => {
+  const first = normalizeListing(
+    sampleItem,
+    sampleItem.title,
+    timestamp
+  )
+
+  const second = normalizeListing(
+    sampleItem,
+    sampleItem.title,
+    'invalid'
+  )
+
+  assert.equal(first.id, second.id)
+})
+
+test('Converts parseable timestamps to canonical ISO format', () => {
+  const result = normalizeListing(
+    sampleItem,
+    sampleItem.title,
+    '2026-12-22 22:30:00'
+  )
+
+  assert.equal(
+    result.retrievedAt,
+    new Date('2026-12-22 22:30:00').toISOString()
+  )
+
+  assert.doesNotMatch(
+    result.warnings.join(' '),
+    /timestamp was invalid/
+  )
+})

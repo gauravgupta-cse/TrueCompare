@@ -17,15 +17,15 @@ export interface NormalizedCondition {
 export function normalizeCondition(
   item: SerpApiShoppingItem
 ): NormalizedCondition {
-
+  // Only title and the explicit provider condition field are
+  // considered reliable enough to classify product condition.
+  // Descriptions and extensions can contain unrelated text.
   const fields = [
     item.title,
     item.second_hand_condition,
-    item.snippet,
-    ...(item.extensions ?? []),
   ].filter(
     (value): value is string =>
-      typeof value === 'string'
+      typeof value === 'string' && value.trim().length > 0
   )
 
   const evidence: string[] = []
@@ -62,8 +62,7 @@ export function normalizeCondition(
   )
 
   if (
-    item.second_hand_condition?.trim()
-      .toLowerCase() === 'new'
+    item.second_hand_condition?.trim().toLowerCase() === 'new'
   ) {
     newProduct.push(item.second_hand_condition)
   }
@@ -80,7 +79,7 @@ export function normalizeCondition(
   ): NormalizedCondition => ({
     condition,
     evidence: [...new Set(evidence)],
-    warnings,
+    warnings: [...new Set(warnings)],
   })
 
   const conditionSignalCount = [
