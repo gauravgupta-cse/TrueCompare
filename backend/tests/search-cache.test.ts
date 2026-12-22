@@ -1,0 +1,46 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+
+import {
+  SearchCache,
+  createSearchCacheKey,
+} from '../src/discovery/search-cache.js'
+
+import type {
+  DiscoveryResponse,
+} from '../src/schemas/discovery-response.schema.js'
+
+import {
+  discoveryRequestSchema,
+} from '../src/schemas/discovery-request.schema.js'
+
+function createResponse(
+  overrides: Record<string, unknown> = {}
+): DiscoveryResponse {
+  return {
+    query: 'Samsung Galaxy S25',
+    normalizedQuery: 'Samsung Galaxy S25',
+    status: 'SUCCESS',
+    products: [{}],
+    candidates: [],
+    providers: [],
+    totalResults: 1,
+    totalCandidates: 0,
+    searchedAt: new Date().toISOString(),
+    durationMs: 100,
+    warnings: [],
+    ...overrides,
+  } as unknown as DiscoveryResponse
+}
+
+function createRequest(overrides: Record<string, unknown> = {}) {
+  return discoveryRequestSchema.parse({
+    query: 'Samsung Galaxy S25',
+    ...overrides,
+  })
+}
+
+test('rejects zero and negative cache TTL', () => {
+  assert.throws(() => new SearchCache(0), /Invalid cache TTL/)
+  assert.throws(() => new SearchCache(-1), /Invalid cache TTL/)
+})
