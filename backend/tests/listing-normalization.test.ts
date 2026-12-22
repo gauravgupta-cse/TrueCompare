@@ -497,3 +497,7 @@ test('recognizes Vijay Sales domain', () => {
 test('recognizes Myntra domain', () => {
   assert.equal(normalizeRetailer('www.myntra.com').retailer, 'MYNTRA')
 })
+
+test('recognizes reconditioned products', () => {
+  assert.equal(normalizeCondition({ title: 'Samsung Galaxy S25 Reconditioned' }).condition, 'REFURBISHED')
+})
