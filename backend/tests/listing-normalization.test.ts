@@ -481,3 +481,7 @@ test('normalizes retailer whitespace and casing', () => {
   assert.equal(result.retailer, 'AMAZON')
   assert.equal(result.isRecognized, true)
 })
+test('normalizes retailer compatibility characters', () => {
+  const result = normalizeRetailer('Ａｍａｚｏｎ．ｉｎ')
+  assert.equal(result.retailer, 'AMAZON')
+})
