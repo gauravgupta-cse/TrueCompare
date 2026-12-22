@@ -501,3 +501,7 @@ test('recognizes Myntra domain', () => {
 test('recognizes reconditioned products', () => {
   assert.equal(normalizeCondition({ title: 'Samsung Galaxy S25 Reconditioned' }).condition, 'REFURBISHED')
 })
+
+test('recognizes remanufactured products', () => {
+  assert.equal(normalizeCondition({ title: 'Remanufactured electronic device' }).condition, 'REFURBISHED')
+})
