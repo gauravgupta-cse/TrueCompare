@@ -59,3 +59,8 @@ test('starts with empty cache statistics', () => {
     hitRate: 0,
   })
 })
+test('tracks cache misses for unknown keys', () => {
+  const cache = new SearchCache()
+  assert.equal(cache.get('missing'), null)
+  assert.equal(cache.getStats().misses, 1)
+})
