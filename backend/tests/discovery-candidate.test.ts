@@ -389,6 +389,30 @@ test('ranks recognized retailers higher when match scores tie', async () => {
 
   assert.equal(result.candidates[0]?.id, 'recognized-retailer')
 })
+test('ranks available prices higher when match scores tie', async () => {
+  const missingPrice = createCandidate({
+    id: 'missing-price',
+    pricing: {
+      price: null,
+      originalPrice: null,
+      currency: null,
+      discountPercentage: null,
+      status: 'MISSING',
+      rawPrice: null,
+      warnings: [],
+    },
+  })
+
+  const availablePrice = createCandidate({
+    id: 'available-price',
+  })
+
+  registerProvider([missingPrice, availablePrice])
+
+  const result = await discoverProducts({ query: QUERY })
+
+  assert.equal(result.candidates[0]?.id, 'available-price')
+})
 test('never promotes candidates into verified products', async () => {
 
   registerProvider([createCandidate()])
