@@ -1,4 +1,4 @@
-﻿import {
+import {
   discoveryRequestSchema,
 } from '../schemas/discovery-request.schema.js'
 
@@ -316,7 +316,29 @@ export async function discoverProducts(
         return bPossible - aPossible
       }
 
-      return b.match.score - a.match.score
+      const scoreDifference = b.match.score - a.match.score
+
+      if (scoreDifference !== 0) {
+        return scoreDifference
+      }
+
+      const retailerDifference =
+        Number(b.retailer.isRecognized) -
+        Number(a.retailer.isRecognized)
+
+      if (retailerDifference !== 0) {
+        return retailerDifference
+      }
+
+      const priceDifference =
+        Number(b.pricing.status === 'AVAILABLE') -
+        Number(a.pricing.status === 'AVAILABLE')
+
+      if (priceDifference !== 0) {
+        return priceDifference
+      }
+
+      return (b.reviewCount ?? -1) - (a.reviewCount ?? -1)
     })
     .slice(0, request.limit)
 
