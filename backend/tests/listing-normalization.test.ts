@@ -493,3 +493,7 @@ test('recognizes Reliance Digital domain', () => {
 test('recognizes Vijay Sales domain', () => {
   assert.equal(normalizeRetailer('www.vijaysales.com').retailer, 'VIJAY_SALES')
 })
+
+test('recognizes Myntra domain', () => {
+  assert.equal(normalizeRetailer('www.myntra.com').retailer, 'MYNTRA')
+})
