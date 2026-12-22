@@ -44,3 +44,7 @@ test('rejects zero and negative cache TTL', () => {
   assert.throws(() => new SearchCache(0), /Invalid cache TTL/)
   assert.throws(() => new SearchCache(-1), /Invalid cache TTL/)
 })
+test('rejects invalid cache capacity', () => {
+  assert.throws(() => new SearchCache(1000, 0), /Invalid cache capacity/)
+  assert.throws(() => new SearchCache(1000, 1.5), /Invalid cache capacity/)
+})
