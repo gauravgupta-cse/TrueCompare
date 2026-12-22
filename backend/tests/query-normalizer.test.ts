@@ -139,3 +139,12 @@ test('rejects fractional discovery limits', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects negative minimum price', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'Laptop',
+    minPrice: -1,
+  })
+
+  assert.equal(result.success, false)
+})
