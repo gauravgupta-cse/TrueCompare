@@ -489,3 +489,7 @@ test('normalizes retailer compatibility characters', () => {
 test('recognizes Reliance Digital domain', () => {
   assert.equal(normalizeRetailer('reliancedigital.in').retailer, 'RELIANCE_DIGITAL')
 })
+
+test('recognizes Vijay Sales domain', () => {
+  assert.equal(normalizeRetailer('www.vijaysales.com').retailer, 'VIJAY_SALES')
+})
