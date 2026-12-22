@@ -455,6 +455,32 @@ test('ranks higher match scores within the same match status', async () => {
 
   assert.equal(result.candidates[0]?.id, 'higher-score')
 })
+test('keeps the higher-scoring candidate when duplicate IDs occur', async () => {
+  const original = createCandidate()
+
+  const lower = createCandidate({
+    id: 'duplicate-id',
+    match: {
+      ...original.match,
+      score: 55,
+    },
+  })
+
+  const higher = createCandidate({
+    id: 'duplicate-id',
+    match: {
+      ...original.match,
+      score: 95,
+    },
+  })
+
+  registerProvider([lower, higher])
+
+  const result = await discoverProducts({ query: QUERY })
+
+  assert.equal(result.totalCandidates, 1)
+  assert.equal(result.candidates[0]?.match.score, 95)
+})
 test('never promotes candidates into verified products', async () => {
 
   registerProvider([createCandidate()])
