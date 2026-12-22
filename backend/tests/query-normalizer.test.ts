@@ -121,3 +121,12 @@ test('rejects discovery limit below minimum', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects discovery limit above maximum', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'Laptop',
+    limit: 31,
+  })
+
+  assert.equal(result.success, false)
+})
