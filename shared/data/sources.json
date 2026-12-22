@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sample-source-001",
+    "name": "SAMPLE Brand Specification",
+    "type": "BRAND",
+    "url": null,
+    "publishedAt": null,
+    "disclosureStatus": "NOT_APPLICABLE",
+    "independenceGroup": "sample-brand-a",
+    "isSample": true
+  },
+  {
+    "id": "sample-source-002",
+    "name": "SAMPLE Independent Lab Test",
+    "type": "LAB_TEST",
+    "url": null,
+    "publishedAt": null,
+    "disclosureStatus": "NOT_VISIBLE",
+    "independenceGroup": "sample-lab-a",
+    "isSample": true
+  },
+  {
+    "id": "sample-source-003",
+    "name": "SAMPLE Technology Review",
+    "type": "REVIEWER",
+    "url": null,
+    "publishedAt": null,
+    "disclosureStatus": "VISIBLE",
+    "independenceGroup": "sample-reviewer-a",
+    "isSample": true
+  }
+]

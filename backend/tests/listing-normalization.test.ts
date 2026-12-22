@@ -1,0 +1,398 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import {
+  normalizeRetailer,
+} from '../src/discovery/retailer-normalizer.js'
+
+import {
+  normalizePrice,
+} from '../src/discovery/price-normalizer.js'
+
+import {
+  normalizeCondition,
+} from '../src/discovery/condition-normalizer.js'
+
+import {
+  extractProductIdentity,
+} from '../src/discovery/identity-extractor.js'
+
+import {
+  matchProductListing,
+} from '../src/discovery/product-matcher.js'
+
+import {
+  normalizeListing,
+  normalizeListings,
+} from '../src/discovery/listing-normalizer.js'
+
+const timestamp = '2026-12-19T00:00:00.000Z'
+
+const sampleItem = {
+  title: 'Samsung Galaxy S25 256GB Storage',
+  source: 'Amazon.in',
+  price: '₹79,999',
+  extracted_price: 79999,
+}
+
+// RETAILER TESTS
+
+test('Recognizes Amazon India', () => {
+  assert.equal(
+    normalizeRetailer('Amazon.in').retailer,
+    'AMAZON'
+  )
+})
+
+test('Recognizes Flipkart', () => {
+  assert.equal(
+    normalizeRetailer('Flipkart').retailer,
+    'FLIPKART'
+  )
+})
+
+test('Unknown retailer remains OTHER', () => {
+  assert.equal(
+    normalizeRetailer('revibe.me').retailer,
+    'OTHER'
+  )
+})
+
+test('Missing retailer is not recognized', () => {
+  assert.equal(
+    normalizeRetailer().isRecognized,
+    false
+  )
+})
+
+test('Rejects misleading retailer alias', () => {
+  assert.equal(
+    normalizeRetailer('fake-amazon.in').retailer,
+    'OTHER'
+  )
+})
+
+// PRICE TESTS
+
+test('Normalizes INR price', () => {
+  const result = normalizePrice({
+    ...sampleItem,
+    price: '₹88,117.70',
+    extracted_price: 88117.70,
+  })
+
+  assert.equal(result.price, 88117.70)
+  assert.equal(result.status, 'AVAILABLE')
+})
+
+test('Rejects foreign currency', () => {
+  const result = normalizePrice({
+    title: 'Test Product',
+    price: '$899',
+  })
+
+  assert.equal(
+    result.status,
+    'UNSUPPORTED_CURRENCY'
+  )
+})
+
+test('Rejects installment price', () => {
+  const result = normalizePrice({
+    title: 'Test Product',
+    price: '₹2,999/month',
+  })
+
+  assert.equal(result.status, 'INSTALLMENT')
+  assert.equal(result.price, null)
+})
+
+test('Handles missing price', () => {
+  const result = normalizePrice({
+    title: 'Test Product',
+  })
+
+  assert.equal(result.status, 'MISSING')
+  assert.equal(result.price, null)
+})
+
+test('Rejects zero price', () => {
+  const result = normalizePrice({
+    title: 'Test Product',
+    price: '₹0',
+  })
+
+  assert.equal(result.status, 'INVALID')
+})
+
+test('Rejects inconsistent extracted price', () => {
+  const result = normalizePrice({
+    ...sampleItem,
+    extracted_price: 50000,
+  })
+
+  assert.equal(result.status, 'INCONSISTENT')
+})
+
+test('Calculates reported discount', () => {
+  const result = normalizePrice({
+    title: 'Test Product',
+    price: '₹80,000',
+    old_price: '₹100,000',
+  })
+
+  assert.equal(result.discountPercentage, 20)
+})
+
+test('Rejects ambiguous pricing', () => {
+  const result = normalizePrice({
+    ...sampleItem,
+    installment: { amount: 2999 },
+  })
+
+  assert.equal(result.status, 'AMBIGUOUS')
+})
+
+// CONDITION TESTS
+
+test('Recognizes refurbished product', () => {
+  assert.equal(
+    normalizeCondition({
+      title: 'Samsung Galaxy S25 Renewed',
+    }).condition,
+    'REFURBISHED'
+  )
+})
+
+test('Recognizes used product', () => {
+  assert.equal(
+    normalizeCondition({
+      title: 'Samsung Galaxy S25 Pre-Owned',
+    }).condition,
+    'USED'
+  )
+})
+
+test('Recognizes explicit new condition', () => {
+  assert.equal(
+    normalizeCondition({
+      title: 'Samsung Galaxy S25 Brand New',
+    }).condition,
+    'NEW'
+  )
+})
+
+test('Missing condition remains unknown', () => {
+  assert.equal(
+    normalizeCondition(sampleItem).condition,
+    'UNKNOWN'
+  )
+})
+
+test('Open-box condition remains unknown', () => {
+  assert.equal(
+    normalizeCondition({
+      title: 'Samsung Galaxy S25 Open Box',
+    }).condition,
+    'UNKNOWN'
+  )
+})
+
+test('Conflicting conditions remain unknown', () => {
+  assert.equal(
+    normalizeCondition({
+      title: 'Samsung Galaxy S25 Brand New',
+      second_hand_condition: 'Used',
+    }).condition,
+    'UNKNOWN'
+  )
+})
+
+// IDENTITY TESTS
+
+test('Extracts Galaxy Ultra edition', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 Ultra 5G'
+  )
+
+  assert.equal(result.brand, 'Samsung')
+  assert.equal(result.model, 'Galaxy S25')
+  assert.equal(result.edition, 'ULTRA')
+  assert.equal(result.connectivity, '5G')
+})
+
+test('Extracts iPhone Pro Max edition', () => {
+  const result = extractProductIdentity(
+    'Apple iPhone 16 Pro Max'
+  )
+
+  assert.equal(result.model, 'iPhone 16')
+  assert.equal(result.edition, 'PRO MAX')
+})
+
+test('Extracts explicitly labelled capacities', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 12GB RAM 256GB Storage'
+  )
+
+  assert.equal(result.ram, '12GB')
+  assert.equal(result.storage, '256GB')
+})
+
+test('Does not invent missing specifications', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25'
+  )
+
+  assert.equal(result.ram, null)
+  assert.equal(result.storage, null)
+})
+
+test('Ambiguous capacity pair stays unconfirmed', () => {
+  const result = extractProductIdentity(
+    'Samsung Galaxy S25 8GB + 256GB'
+  )
+
+  assert.equal(result.ram, null)
+  assert.equal(result.storage, null)
+})
+
+// MATCHING TESTS
+
+test('Rejects wrong product edition', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25 256GB',
+    'Samsung Galaxy S25 Ultra 256GB Storage'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})
+
+test('Rejects wrong storage variant', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25 256GB',
+    'Samsung Galaxy S25 128GB Storage'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})
+
+test('Rejects accessories', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25',
+    'Samsung Galaxy S25 Back Cover'
+  )
+
+  assert.equal(result.status, 'MISMATCH')
+})
+
+test('Missing storage remains unverified', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25 256GB',
+    'Samsung Galaxy S25'
+  )
+
+  assert.equal(result.status, 'UNVERIFIED')
+})
+
+test('Matching title is only a possible match', () => {
+  const result = matchProductListing(
+    'Samsung Galaxy S25 256GB',
+    'Samsung Galaxy S25 256GB Storage'
+  )
+
+  assert.equal(result.status, 'POSSIBLE')
+})
+
+test('Unsupported model remains unverified', () => {
+  const result = matchProductListing(
+    'Unknown Laptop X100',
+    'Unknown Laptop X100'
+  )
+
+  assert.equal(result.status, 'UNVERIFIED')
+})
+
+// UNIFIED NORMALIZATION TESTS
+
+test('Normalizes complete shopping listing', () => {
+  const result = normalizeListing(
+    sampleItem,
+    'Samsung Galaxy S25 256GB',
+    timestamp
+  )
+
+  assert.equal(result.retailer.retailer, 'AMAZON')
+  assert.equal(result.pricing.price, 79999)
+  assert.equal(result.match.status, 'POSSIBLE')
+  assert.equal(result.isSample, false)
+  assert.equal(result.retrievedAt, timestamp)
+})
+
+test('Never marks raw listing as verified', () => {
+  const result = normalizeListing(
+    sampleItem,
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(
+    result.verificationStatus,
+    'UNVERIFIED'
+  )
+
+  assert.equal(
+    result.eligibleForPriceComparison,
+    false
+  )
+})
+
+test('Rejects insecure product URL', () => {
+  const result = normalizeListing(
+    {
+      ...sampleItem,
+      product_link: 'http://example.com/product',
+    },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(result.productUrl, null)
+})
+
+test('Rejects URL containing credentials', () => {
+  const result = normalizeListing(
+    {
+      ...sampleItem,
+      product_link:
+        'https://user:password@example.com/product',
+    },
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(result.productUrl, null)
+})
+
+test('Removes identical duplicate listings', () => {
+  const results = normalizeListings(
+    [sampleItem, sampleItem, sampleItem],
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(results.length, 1)
+})
+
+test('Preserves listings from different retailers', () => {
+  const results = normalizeListings(
+    [
+      sampleItem,
+      { ...sampleItem, source: 'Flipkart' },
+    ],
+    sampleItem.title,
+    timestamp
+  )
+
+  assert.equal(results.length, 2)
+})

@@ -1,0 +1,151 @@
+[
+  {
+    "id": "sample-smartphone-001",
+    "name": "Sample Smartphone X1",
+    "brand": "Sample Brand A",
+    "category": "SMARTPHONE",
+    "modelNumber": "SX1",
+    "description": "Sample smartphone for architecture testing.",
+    "variant": {
+      "ram": "8GB",
+      "storage": "128GB",
+      "color": "Black"
+    },
+    "images": [],
+    "specifications": [
+      {
+        "key": "processor",
+        "label": "Processor",
+        "group": "Performance",
+        "value": "Sample Processor X1"
+      },
+      {
+        "key": "ram",
+        "label": "RAM",
+        "group": "Performance",
+        "value": 8,
+        "unit": "GB"
+      },
+      {
+        "key": "storage",
+        "label": "Storage",
+        "group": "Performance",
+        "value": 128,
+        "unit": "GB"
+      },
+      {
+        "key": "batteryCapacity",
+        "label": "Battery Capacity",
+        "group": "Battery",
+        "value": 5000,
+        "unit": "mAh"
+      },
+      {
+        "key": "refreshRate",
+        "label": "Refresh Rate",
+        "group": "Display",
+        "value": 120,
+        "unit": "Hz"
+      }
+    ],
+    "isSample": true
+  },
+  {
+    "id": "sample-laptop-001",
+    "name": "Sample Laptop Pro L1",
+    "brand": "Sample Brand B",
+    "category": "LAPTOP",
+    "modelNumber": "L1-PRO",
+    "description": "Sample laptop for architecture testing.",
+    "variant": {
+      "processor": "Sample CPU L1",
+      "gpu": "Sample GPU G1",
+      "ram": "16GB",
+      "storage": "512GB"
+    },
+    "images": [],
+    "specifications": [
+      {
+        "key": "processor",
+        "label": "Processor",
+        "group": "Processor",
+        "value": "Sample CPU L1"
+      },
+      {
+        "key": "gpu",
+        "label": "Graphics Card",
+        "group": "Graphics",
+        "value": "Sample GPU G1"
+      },
+      {
+        "key": "ram",
+        "label": "RAM",
+        "group": "Memory",
+        "value": 16,
+        "unit": "GB"
+      },
+      {
+        "key": "storage",
+        "label": "SSD Storage",
+        "group": "Storage",
+        "value": 512,
+        "unit": "GB"
+      },
+      {
+        "key": "displaySize",
+        "label": "Display Size",
+        "group": "Display",
+        "value": 15.6,
+        "unit": "inches"
+      }
+    ],
+    "isSample": true
+  },
+  {
+    "id": "sample-earbuds-001",
+    "name": "Sample Buds Air E1",
+    "brand": "Sample Brand C",
+    "category": "EARBUDS",
+    "modelNumber": "E1-AIR",
+    "description": "Sample earbuds for architecture testing.",
+    "variant": {
+      "color": "White"
+    },
+    "images": [],
+    "specifications": [
+      {
+        "key": "driverSize",
+        "label": "Driver Size",
+        "group": "Audio",
+        "value": 12,
+        "unit": "mm"
+      },
+      {
+        "key": "anc",
+        "label": "Active Noise Cancellation",
+        "group": "Noise Cancellation",
+        "value": true
+      },
+      {
+        "key": "playbackTime",
+        "label": "Total Playback Time",
+        "group": "Battery",
+        "value": 40,
+        "unit": "hours"
+      },
+      {
+        "key": "bluetoothVersion",
+        "label": "Bluetooth Version",
+        "group": "Connectivity",
+        "value": "5.3"
+      },
+      {
+        "key": "ipRating",
+        "label": "IP Rating",
+        "group": "Build",
+        "value": "IP55"
+      }
+    ],
+    "isSample": true
+  }
+]

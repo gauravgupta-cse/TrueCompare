@@ -1,0 +1,210 @@
+
+@import "tailwindcss";
+
+/* ========================================
+   TRUECOMPARE — GLOBAL DESIGN SYSTEM
+   Theme: Porcelain & Deep Petrol
+======================================== */
+
+@theme {
+  /* Brand colours */
+  --color-porcelain: #F5F4EF;
+  --color-petrol: #142F32;
+  --color-jade: #C8E5D5;
+  --color-glacier: #DCE5EA;
+
+  /* Surface colours */
+  --color-surface: #FFFFFF;
+  --color-sage: #E1E9E2;
+  --color-mineral: #DFE3DD;
+
+  /* Typography colours */
+  --color-carbon: #202A2B;
+  --color-slate-muted: #687674;
+
+  /* Evidence status colours */
+  --color-verified: #356B60;
+  --color-warning: #A65B39;
+  --color-contradiction: #B54747;
+  --color-unverified: #687674;
+  --color-copper: #C76D46;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --font-heading: "Manrope", "Segoe UI", sans-serif;
+
+  /* Border radius */
+  --radius-card: 20px;
+  --radius-panel: 16px;
+  --radius-control: 10px;
+
+  /* Premium shadows */
+  --shadow-soft: 0 4px 16px rgba(20, 47, 50, 0.05);
+  --shadow-card: 0 8px 28px rgba(20, 47, 50, 0.08);
+  --shadow-floating: 0 16px 48px rgba(20, 47, 50, 0.14);
+}
+
+/* ========================================
+   GLOBAL RESET
+======================================== */
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-carbon);
+  background: var(--color-porcelain);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
+}
+
+/* ========================================
+   TYPOGRAPHY
+======================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+p {
+  line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--color-jade);
+  color: var(--color-petrol);
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-verified);
+  outline-offset: 4px;
+}
+
+/* ========================================
+   CUSTOM SCROLLBAR
+======================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #B8C7BE transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B8C7BE;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8EA89B;
+}
+
+/* ========================================
+   REUSABLE VISUAL UTILITIES
+======================================== */
+
+@utility glass-surface {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@utility premium-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-mineral);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+@utility perspective-stage {
+  perspective: 1000px;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility numeric-text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   REDUCED MOTION SUPPORT
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,596 @@
+
+/* =========================================
+   TRUECOMPARE — PREMIUM 3D PHONE VISUAL
+========================================= */
+
+.phone-visual {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 190px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  perspective: 1000px;
+  perspective-origin: 50% 45%;
+
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =========================================
+   AMBIENT LIGHT
+========================================= */
+
+.phone-ambient-glow {
+  position: absolute;
+  z-index: -1;
+
+  width: 160px;
+  height: 160px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    var(--phone-glow) 0%,
+    transparent 72%
+  );
+
+  opacity: 0.85;
+  filter: blur(12px);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   GROUND SHADOW
+========================================= */
+
+.phone-ground-shadow {
+  position: absolute;
+  bottom: 5px;
+
+  width: 125px;
+  height: 20px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(20, 47, 50, 0.28),
+    transparent 72%
+  );
+
+  filter: blur(5px);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   MOTION LAYERS
+========================================= */
+
+.phone-float-layer,
+.phone-tilt-layer {
+  position: relative;
+
+  width: 150px;
+  height: 180px;
+
+  flex-shrink: 0;
+
+  transform-style: preserve-3d;
+  transform-origin: center;
+}
+
+.phone-device-group {
+  position: relative;
+
+  width: 150px;
+  height: 180px;
+
+  transform-style: preserve-3d;
+  transform: rotateX(4deg) rotateY(-8deg);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   PHONE BACK BODY
+========================================= */
+
+.phone-back {
+  position: absolute;
+
+  top: 7px;
+  left: 12px;
+
+  width: 78px;
+  height: 158px;
+
+  border-radius: 16px;
+
+  border: 1px solid var(--phone-edge);
+
+  background: linear-gradient(
+    135deg,
+    var(--phone-light) 0%,
+    var(--phone-body) 40%,
+    var(--phone-edge) 100%
+  );
+
+  box-shadow:
+    -3px 2px 0 var(--phone-edge),
+    3px 5px 0 rgba(20, 47, 50, 0.18),
+    8px 12px 20px rgba(20, 47, 50, 0.22),
+    inset 0 0 2px rgba(255, 255, 255, 0.8);
+
+  transform:
+    rotateZ(-14deg)
+    rotateY(-14deg);
+
+  transform-style: preserve-3d;
+}
+
+.phone-back-surface {
+  position: absolute;
+  inset: 2px;
+
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.2),
+    transparent 45%,
+    rgba(0, 0, 0, 0.08)
+  );
+}
+
+/* =========================================
+   CAMERA MODULE
+========================================= */
+
+.phone-camera-module {
+  position: absolute;
+
+  top: 8px;
+  left: 7px;
+
+  width: 35px;
+  height: 47px;
+
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: center;
+  justify-items: center;
+
+  gap: 3px;
+  padding: 4px;
+
+  border-radius: 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  background: linear-gradient(
+    145deg,
+    var(--phone-light),
+    var(--phone-body)
+  );
+
+  box-shadow:
+    1px 2px 4px rgba(0, 0, 0, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+
+  transform: translateZ(3px);
+}
+
+.phone-camera-lens {
+  position: relative;
+
+  width: 13px;
+  height: 13px;
+
+  border-radius: 50%;
+
+  border: 1.5px solid var(--phone-edge);
+
+  background: radial-gradient(
+    circle at 35% 30%,
+    #91a4b4 0%,
+    #34475a 18%,
+    #14232f 38%,
+    #080d12 65%
+  );
+
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.phone-camera-lens::after {
+  content: '';
+
+  position: absolute;
+  top: 2px;
+  left: 2px;
+
+  width: 3px;
+  height: 3px;
+
+  border-radius: 50%;
+
+  background: rgba(180, 220, 255, 0.65);
+}
+
+.phone-camera-flash {
+  width: 7px;
+  height: 7px;
+
+  align-self: center;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    #fffce1,
+    #d7d5b9
+  );
+
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+/* =========================================
+   BACK BRAND MARK
+========================================= */
+
+.phone-brand-mark {
+  position: absolute;
+
+  top: 60%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  font-size: 15px;
+  font-weight: 700;
+
+  color: var(--phone-edge);
+
+  opacity: 0.65;
+}
+
+/* =========================================
+   SIDE BUTTONS
+========================================= */
+
+.phone-volume-button,
+.phone-power-button {
+  position: absolute;
+
+  right: -3px;
+
+  width: 3px;
+
+  border-radius: 2px;
+
+  background: linear-gradient(
+    to right,
+    var(--phone-body),
+    var(--phone-edge)
+  );
+}
+
+.phone-volume-button {
+  top: 35px;
+  height: 23px;
+}
+
+.phone-power-button {
+  top: 67px;
+  height: 13px;
+}
+
+/* =========================================
+   METALLIC REFLECTION
+========================================= */
+
+.phone-back-reflection {
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 55%
+  );
+
+  pointer-events: none;
+}
+
+/* =========================================
+   PHONE FRONT BODY
+========================================= */
+
+.phone-front {
+  position: absolute;
+
+  top: 12px;
+  left: 66px;
+
+  width: 78px;
+  height: 158px;
+
+  padding: 3px;
+
+  border-radius: 16px;
+
+  border: 1px solid #425051;
+
+  background: linear-gradient(
+    145deg,
+    #495657,
+    #10191a 40%,
+    #263536
+  );
+
+  box-shadow:
+    3px 2px 0 #202a2b,
+    5px 5px 0 rgba(20, 47, 50, 0.16),
+    8px 12px 20px rgba(20, 47, 50, 0.28);
+
+  transform:
+    rotateZ(11deg)
+    rotateY(-8deg)
+    translateZ(18px);
+
+  transform-style: preserve-3d;
+}
+
+/* =========================================
+   OLED SCREEN
+========================================= */
+
+.phone-screen {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  border-radius: 12px;
+
+  background: var(--phone-dark);
+
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================
+   ABSTRACT PREMIUM WALLPAPER
+========================================= */
+
+.phone-wallpaper {
+  position: absolute;
+  inset: 0;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    155deg,
+    var(--phone-dark),
+    var(--phone-edge) 45%,
+    var(--phone-body)
+  );
+}
+
+.phone-wallpaper-orb {
+  position: absolute;
+
+  border-radius: 50%;
+
+  filter: blur(1px);
+}
+
+.orb-one {
+  top: -15%;
+  left: -55%;
+
+  width: 150%;
+  height: 75%;
+
+  background: linear-gradient(
+    145deg,
+    var(--phone-light),
+    var(--phone-body),
+    var(--phone-dark)
+  );
+
+  transform: rotate(-25deg);
+}
+
+.orb-two {
+  bottom: -12%;
+  right: -65%;
+
+  width: 165%;
+  height: 78%;
+
+  background: linear-gradient(
+    160deg,
+    var(--phone-glow),
+    var(--phone-body),
+    var(--phone-edge)
+  );
+
+  transform: rotate(35deg);
+
+  opacity: 0.9;
+}
+
+.orb-three {
+  top: 35%;
+  left: -35%;
+
+  width: 110%;
+  height: 55%;
+
+  background: radial-gradient(
+    ellipse,
+    var(--phone-light),
+    transparent 75%
+  );
+
+  opacity: 0.35;
+
+  filter: blur(8px);
+}
+
+/* =========================================
+   FRONT CAMERA
+========================================= */
+
+.phone-punch-hole {
+  position: absolute;
+
+  top: 5px;
+  left: 50%;
+
+  width: 6px;
+  height: 6px;
+
+  transform: translateX(-50%);
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 35% 30%,
+    #394d61,
+    #080c10 65%
+  );
+
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+
+  z-index: 2;
+}
+
+/* =========================================
+   SCREEN GLASS REFLECTION
+========================================= */
+
+.phone-screen-reflection {
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.03) 40%,
+    transparent 55%
+  );
+
+  pointer-events: none;
+
+  z-index: 1;
+}
+
+/* =========================================
+   HOME INDICATOR
+========================================= */
+
+.phone-home-indicator {
+  position: absolute;
+
+  bottom: 5px;
+  left: 50%;
+
+  width: 24px;
+  height: 2px;
+
+  transform: translateX(-50%);
+
+  border-radius: 4px;
+
+  background: rgba(255, 255, 255, 0.75);
+
+  z-index: 2;
+}
+
+/* =========================================
+   FRONT METALLIC EDGE
+========================================= */
+
+.phone-front-edge {
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.35);
+
+  pointer-events: none;
+}
+
+/* =========================================
+   RESPONSIVE PHONE VISUAL
+========================================= */
+
+@media (max-width: 639px) {
+  .phone-visual {
+    height: 170px;
+  }
+
+  .phone-device-group {
+    transform:
+      scale(0.85)
+      rotateX(4deg)
+      rotateY(-8deg);
+  }
+
+  .phone-ground-shadow {
+    width: 105px;
+  }
+
+  .phone-ambient-glow {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+@media (max-width: 380px) {
+  .phone-visual {
+    height: 150px;
+  }
+
+  .phone-device-group {
+    transform:
+      scale(0.72)
+      rotateX(4deg)
+      rotateY(-8deg);
+  }
+
+  .phone-ground-shadow {
+    width: 90px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-visual *,
+  .phone-visual *::before,
+  .phone-visual *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

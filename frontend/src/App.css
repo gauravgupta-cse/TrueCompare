@@ -1,0 +1,80 @@
+.app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.hero {
+  width: 100%;
+  max-width: 850px;
+  padding: clamp(28px, 6vw, 64px);
+  background: #121A33;
+  border: 1px solid #243056;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #7C9CFF;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 8vw, 76px);
+  letter-spacing: -2px;
+  margin: 24px 0 12px;
+}
+
+.hero h1 span {
+  color: #5CF2C4;
+}
+
+.hero h2 {
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 500;
+}
+
+.description {
+  color: #A3AED0;
+  max-width: 500px;
+  margin: 20px auto;
+  line-height: 1.8;
+}
+
+.features {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 32px 0;
+}
+
+.features span {
+  padding: 12px 16px;
+  border: 1px solid #243056;
+  border-radius: 8px;
+  color: #E8ECF8;
+  font-size: 13px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid #243056;
+  color: #A3AED0;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: #5CF2C4;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

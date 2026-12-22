@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sample-claim-001",
+    "phoneId": "sample-phone-a",
+    "sourceId": "sample-source-001",
+    "specPath": "battery.capacityMah",
+    "value": 5000,
+    "exactQuote": "SAMPLE: Battery capacity is 5000 mAh.",
+    "timestamp": null,
+    "isSample": true
+  },
+  {
+    "id": "sample-claim-002",
+    "phoneId": "sample-phone-a",
+    "sourceId": "sample-source-002",
+    "specPath": "battery.capacityMah",
+    "value": 5000,
+    "exactQuote": "SAMPLE: Battery capacity is 5000 mAh.",
+    "timestamp": null,
+    "isSample": true
+  },
+  {
+    "id": "sample-claim-003",
+    "phoneId": "sample-phone-a",
+    "sourceId": "sample-source-001",
+    "specPath": "display.refreshRateHz",
+    "value": 120,
+    "exactQuote": "SAMPLE: Display supports a 120 Hz refresh rate.",
+    "timestamp": null,
+    "isSample": true
+  },
+  {
+    "id": "sample-claim-004",
+    "phoneId": "sample-phone-b",
+    "sourceId": "sample-source-003",
+    "specPath": "battery.capacityMah",
+    "value": 5500,
+    "exactQuote": "SAMPLE: Battery capacity is 5500 mAh.",
+    "timestamp": null,
+    "isSample": true
+  },
+  {
+    "id": "sample-claim-005",
+    "phoneId": "sample-phone-b",
+    "sourceId": "sample-source-003",
+    "specPath": "display.refreshRateHz",
+    "value": 144,
+    "exactQuote": "SAMPLE: Display supports a 144 Hz refresh rate.",
+    "timestamp": null,
+    "isSample": true
+  }
+]

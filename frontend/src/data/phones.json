@@ -1,0 +1,94 @@
+[
+  {
+    "id": "sample-phone-a",
+    "name": "Sample Phone A",
+    "brand": "Sample Brand A",
+    "isSample": true,
+    "price": 24999,
+    "display": {
+      "type": "AMOLED",
+      "sizeInches": 6.67,
+      "resolution": "2400 x 1080",
+      "refreshRateHz": 120,
+      "peakBrightnessNits": 1800
+    },
+    "performance": {
+      "processor": "Sample Processor A",
+      "ramGB": 8,
+      "storageGB": 128,
+      "storageType": "UFS 3.1"
+    },
+    "camera": {
+      "mainMP": 50,
+      "ultrawideMP": 8,
+      "frontMP": 16,
+      "ois": true,
+      "videoRecording": "4K 30fps"
+    },
+    "battery": {
+      "capacityMah": 5000,
+      "chargingWatts": 67,
+      "wirelessCharging": false
+    },
+    "buildAndSoftware": {
+      "weightGrams": 190,
+      "ipRating": "IP54",
+      "operatingSystem": "Sample OS A",
+      "osUpdateYears": 3,
+      "securityUpdateYears": 4
+    },
+    "connectivity": {
+      "fiveG": true,
+      "wifi": "Wi-Fi 6",
+      "bluetooth": "5.3",
+      "nfc": true,
+      "usb": "USB Type-C"
+    }
+  },
+  {
+    "id": "sample-phone-b",
+    "name": "Sample Phone B",
+    "brand": "Sample Brand B",
+    "isSample": true,
+    "price": 27999,
+    "display": {
+      "type": "AMOLED",
+      "sizeInches": 6.78,
+      "resolution": "2800 x 1260",
+      "refreshRateHz": 144,
+      "peakBrightnessNits": 2200
+    },
+    "performance": {
+      "processor": "Sample Processor B",
+      "ramGB": 12,
+      "storageGB": 256,
+      "storageType": "UFS 4.0"
+    },
+    "camera": {
+      "mainMP": 50,
+      "ultrawideMP": 12,
+      "frontMP": 32,
+      "ois": true,
+      "videoRecording": "4K 60fps"
+    },
+    "battery": {
+      "capacityMah": 5500,
+      "chargingWatts": 45,
+      "wirelessCharging": true
+    },
+    "buildAndSoftware": {
+      "weightGrams": 205,
+      "ipRating": "IP68",
+      "operatingSystem": "Sample OS B",
+      "osUpdateYears": 4,
+      "securityUpdateYears": 5
+    },
+    "connectivity": {
+      "fiveG": true,
+      "wifi": "Wi-Fi 7",
+      "bluetooth": "5.4",
+      "nfc": true,
+      "usb": "USB Type-C"
+    }
+  }
+]
