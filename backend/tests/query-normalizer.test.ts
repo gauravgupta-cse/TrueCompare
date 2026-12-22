@@ -130,3 +130,12 @@ test('rejects discovery limit above maximum', () => {
 
   assert.equal(result.success, false)
 })
+
+test('rejects fractional discovery limits', () => {
+  const result = discoveryRequestSchema.safeParse({
+    query: 'Laptop',
+    limit: 2.5,
+  })
+
+  assert.equal(result.success, false)
+})
