@@ -85,6 +85,17 @@ test('Normalizes INR price', () => {
   assert.equal(result.status, 'AVAILABLE')
 })
 
+test('recognizes the actual Indian rupee symbol', () => {
+  const result = normalizePrice({
+    title: 'Test Product',
+    price: String.fromCharCode(0x20B9) + '79,999',
+    extracted_price: 79999,
+  })
+
+  assert.equal(result.status, 'AVAILABLE')
+  assert.equal(result.price, 79999)
+  assert.equal(result.currency, 'INR')
+})
 test('Rejects foreign currency', () => {
   const result = normalizePrice({
     title: 'Test Product',
