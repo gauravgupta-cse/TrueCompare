@@ -83,14 +83,14 @@ export function normalizeCondition(
     warnings,
   })
 
-  if (
-    newProduct.length > 0 &&
-    (
-      refurbished.length > 0 ||
-      used.length > 0 ||
-      openBox.length > 0
-    )
-  ) {
+  const conditionSignalCount = [
+    refurbished,
+    used,
+    newProduct,
+    openBox,
+  ].filter(signals => signals.length > 0).length
+
+  if (conditionSignalCount > 1) {
     warnings.push(
       'Conflicting product condition signals.'
     )

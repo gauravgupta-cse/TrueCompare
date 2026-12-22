@@ -522,3 +522,29 @@ test('keeps demo unit condition unverified', () => {
   assert.equal(result.condition, 'UNKNOWN')
   assert.ok(result.warnings.length > 0)
 })
+
+test('rejects refurbished and used condition conflicts', () => {
+  const result = normalizeCondition({
+    title: 'Samsung Galaxy S25 Refurbished',
+    second_hand_condition: 'Used',
+  })
+
+  assert.equal(result.condition, 'UNKNOWN')
+  assert.ok(result.warnings.length > 0)
+})
+
+test('rejects refurbished and open box condition conflicts', () => {
+  const result = normalizeCondition({
+    title: 'Samsung Galaxy S25 Refurbished Open Box',
+  })
+
+  assert.equal(result.condition, 'UNKNOWN')
+})
+
+test('rejects used and open box condition conflicts', () => {
+  const result = normalizeCondition({
+    title: 'Samsung Galaxy S25 Used Open Box',
+  })
+
+  assert.equal(result.condition, 'UNKNOWN')
+})
