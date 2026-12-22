@@ -91,3 +91,19 @@ test('does not cache empty successful responses', () => {
   })), false)
   assert.equal(cache.get('empty'), null)
 })
+test('removes expired cache entries', () => {
+  const cache = new SearchCache(1000)
+  const originalNow = Date.now
+  let now = 10000
+
+  try {
+    Date.now = () => now
+    cache.set('temporary', createResponse())
+    assert.equal(cache.getStats().entries, 1)
+    now = 11000
+    assert.equal(cache.get('temporary'), null)
+    assert.equal(cache.getStats().entries, 0)
+  } finally {
+    Date.now = originalNow
+  }
+})
