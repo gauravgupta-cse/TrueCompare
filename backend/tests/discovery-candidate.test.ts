@@ -430,6 +430,31 @@ test('ranks higher review counts when other ranking factors tie', async () => {
 
   assert.equal(result.candidates[0]?.id, 'more-reviews')
 })
+test('ranks higher match scores within the same match status', async () => {
+  const lower = createCandidate({
+    id: 'lower-score',
+    match: {
+      ...createCandidate().match,
+      status: 'POSSIBLE',
+      score: 65,
+    },
+  })
+
+  const higher = createCandidate({
+    id: 'higher-score',
+    match: {
+      ...createCandidate().match,
+      status: 'POSSIBLE',
+      score: 95,
+    },
+  })
+
+  registerProvider([lower, higher])
+
+  const result = await discoverProducts({ query: QUERY })
+
+  assert.equal(result.candidates[0]?.id, 'higher-score')
+})
 test('never promotes candidates into verified products', async () => {
 
   registerProvider([createCandidate()])
