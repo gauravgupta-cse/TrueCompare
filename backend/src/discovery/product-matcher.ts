@@ -171,7 +171,7 @@ export function matchProductListing(
     )
   }
 
-  const accessoryPattern = /\b(case|cover|screen protector|tempered glass|replacement screen|back panel|dummy phone|charger|power adapter|charging cable|usb cable|phone holder|mobile holder|camera lens protector|lens protector|earphones?|headphones?|earbuds?)\b/i
+  const accessoryPattern = /\b(case|cover|screen protector|tempered glass|replacement screen|back panel|dummy phone|charger|power adapter|charging cable|usb cable|phone holder|mobile holder|camera lens protector|lens protector|earphones?|headphones?|earbuds?|replacement battery|battery pack|charging dock|phone stand|protective film|camera protector|adapter cable)\b/i
 
   if (
     accessoryPattern.test(listingTitle) &&

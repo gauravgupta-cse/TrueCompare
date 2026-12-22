@@ -270,9 +270,35 @@ export async function discoverProducts(
       const existing =
         candidateMap.get(candidate.id)
 
+      const candidateQuality = (value: typeof candidate): number => {
+        const identityFields = [
+          value.identity.brand,
+          value.identity.model,
+          value.identity.edition,
+          value.identity.ram,
+          value.identity.storage,
+          value.identity.connectivity,
+        ]
+
+        return (
+          Number(value.retailer.isRecognized) * 100 +
+          identityFields.filter(Boolean).length * 10 +
+          Math.min(value.reviewCount ?? 0, 100000) / 100000
+        )
+      }
+
       if (
         !existing ||
-        candidate.match.score > existing.match.score
+        candidate.match.score > existing.match.score ||
+        (
+          candidate.match.score === existing.match.score &&
+          candidateQuality(candidate) > candidateQuality(existing)
+        ) ||
+        (
+          candidate.match.score === existing.match.score &&
+          candidateQuality(candidate) === candidateQuality(existing) &&
+          candidate.title.localeCompare(existing.title) < 0
+        )
       ) {
         candidateMap.set(candidate.id, candidate)
       }
@@ -298,9 +324,16 @@ export async function discoverProducts(
   }
 
   const products = [...productMap.values()]
-    .sort(
-      (a, b) => b.relevanceScore - a.relevanceScore
-    )
+    .sort((a, b) => {
+      const scoreDifference =
+        b.relevanceScore - a.relevanceScore
+
+      if (scoreDifference !== 0) {
+        return scoreDifference
+      }
+
+      return a.product.id.localeCompare(b.product.id)
+    })
     .slice(0, request.limit)
 
   const candidates = [...candidateMap.values()]
@@ -338,7 +371,14 @@ export async function discoverProducts(
         return priceDifference
       }
 
-      return (b.reviewCount ?? -1) - (a.reviewCount ?? -1)
+      const reviewDifference =
+        (b.reviewCount ?? -1) - (a.reviewCount ?? -1)
+
+      if (reviewDifference !== 0) {
+        return reviewDifference
+      }
+
+      return a.id.localeCompare(b.id)
     })
     .slice(0, request.limit)
 

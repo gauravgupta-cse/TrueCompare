@@ -154,9 +154,17 @@ export function extractProductIdentity(
         storage = second
       } else if (storageMatchesPair && !ram) {
         ram = first
-      } else if (!ramMatchesPair && !storageMatchesPair) {
+      } else if (!ramMatchesPair || !storageMatchesPair) {
+        if (ram !== null && !ramMatchesPair) {
+          ram = null
+        }
+
+        if (storage !== null && !storageMatchesPair) {
+          storage = null
+        }
+
         warnings.push(
-          'Capacity pair detected; RAM and storage roles require confirmation.'
+          'Conflicting capacity signals detected; RAM and storage require confirmation.'
         )
       }
     }
